@@ -355,7 +355,7 @@ class ObjectDetectorHelper(
         const val MODEL_SSD_MOBILENETV2_FP32_NAME = "ssd_mobilenet_v2_float32.tflite"
         const val MODEL_SSD_MOBILENETV2_FP16_NAME = "ssd_mobilenet_v2_float16.tflite"
         const val SAMPLE_IMAGE_ASSET = "sample_objects.jpg"
-        const val MAX_RESULTS_DEFAULT = 1
+        const val MAX_RESULTS_DEFAULT = 3
         const val THRESHOLD_DEFAULT = 0.5F
         const val OTHER_ERROR = 0
         const val GPU_ERROR = 1
