@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ~ Copyright 2026 The MediaPipe Authors. All Rights Reserved.
+    ~
+    ~ Licensed under the Apache License, Version 2.0 (the "License");
+    ~ you may not use this file except in compliance with the License.
+    ~ You may obtain a copy of the License at
+    ~
+    ~       http://www.apache.org/licenses/LICENSE-2.0
+    ~
+    ~ Unless required by applicable law or agreed to in writing, software
+    ~ distributed under the License is distributed on an "AS IS" BASIS,
+    ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    ~ See the License for the specific language governing permissions and
+    ~ limitations under the License.
+-->
+<resources>
+    <string name="app_name">Text Classifier</string>
+    <string name="label_examples">Try an example</string>
+    <string name="label_input_text">Input text</string>
+    <string name="default_edit_text">Google has released 24 versions of the Android operating system since 2008 and continues to make substantial investments to develop, grow, and improve the OS.</string>
+    <string name="hint_input_text">Enter text to analyze sentiment…</string>
+    <string name="classify_btn_text">Classify sentiment</string>
+    <string name="status_loading_model">Loading model…</string>
+    <string name="status_classifying">Classifying…</string>
+    <string name="label_classification">Sentiment analysis</string>
+    <string name="label_confidence_breakdown">Confidence breakdown</string>
+    <string name="label_inference_time">Inference</string>
+    <string name="label_top_score">Confidence</string>
+    <string name="label_models">Model</string>
+    <string name="label_delegate">Delegate</string>
+    <string name="settings_title">Model Settings</string>
+    <string name="label_accelerator_cpu">Accelerator: CPU</string>
+    <string name="delegate_hint">Text classification models run on CPU (TFLite GPU delegate is not supported for these graphs).</string>
+    <string name="action_done">Done</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_use_cpu">Use CPU</string>
+    <string name="cd_open_settings">Open model settings</string>
+    <string name="cd_clear_text">Clear text</string>
+</resources>

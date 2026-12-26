@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ~ Copyright 2026 The MediaPipe Authors. All Rights Reserved.
+    ~
+    ~ Licensed under the Apache License, Version 2.0 (the "License");
+    ~ you may not use this file except in compliance with the License.
+    ~ You may obtain a copy of the License at
+    ~
+    ~       http://www.apache.org/licenses/LICENSE-2.0
+    ~
+    ~ Unless required by applicable law or agreed to in writing, software
+    ~ distributed under the License is distributed on an "AS IS" BASIS,
+    ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    ~ See the License for the specific language governing permissions and
+    ~ limitations under the License.
+-->
+<resources>
+    <string name="app_name">Semantic Retriever</string>
+    <string name="label_query_suggestions">Try a search</string>
+    <string name="hint_search_query">Search indexed photos by meaning…</string>
+    <string name="btn_search">Search index</string>
+    <string name="action_add_photo">Add Photo</string>
+    <string name="action_add_note">Add text note</string>
+    <string name="dialog_add_note_title">Add text note to index</string>
+    <string name="hint_note_id">Record ID (optional, e.g. document 1)</string>
+    <string name="hint_note_text">Note text to embed and index</string>
+    <string name="action_add">Add</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_reindex">Re-index samples</string>
+    <string name="action_clear_index">Clear index</string>
+    <string name="status_loading_model">Loading model…</string>
+    <string name="status_indexing_format">Indexing sample gallery (%1$d/%2$d)…</string>
+    <string name="status_searching">Searching…</string>
+    <string name="label_results">Ranked matches</string>
+    <string name="empty_results">Index sample images or add a photo, then search by description.</string>
+    <string name="label_search_time">Query time</string>
+    <string name="label_indexed_items">Indexed</string>
+    <string name="label_vector_store">Vector Store</string>
+    <string name="label_delegate">Delegate</string>
+    <string name="label_top_k">Max results (limit)</string>
+    <string name="label_min_similarity">Min similarity</string>
+    <string name="settings_title">Retriever Settings</string>
+    <string name="settings_note">Indexes images locally using EmbeddingGemma 2 Multimodal (440M) into either AppSearch or SQLite vector storage. Defaults to GPU OpenCL with automatic CPU fallback.</string>
+    <string name="action_done">Done</string>
+    <string name="action_retry">Retry</string>
+    <string name="cd_open_settings">Open retriever and hardware settings</string>
+    <string name="cd_clear_query">Clear search query</string>
+</resources>

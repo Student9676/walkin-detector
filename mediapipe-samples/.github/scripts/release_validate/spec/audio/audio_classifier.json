@@ -1,0 +1,110 @@
+{
+  "domain": "audio",
+  "task": "audio_classifier",
+  "heading": "Audio Classifier",
+  "samples": {
+    "python": "examples/audio_classifier/python/audio_classification.py",
+    "android": "examples/audio_classifier/android",
+    "ios": "examples/audio_classifier/ios",
+    "web": "#/audio/audio_classifier"
+  },
+  "delegates": {
+    "web": ["CPU"]
+  },
+  "models": [
+    {
+      "id": "yamnet",
+      "asset": "yamnet.tflite"
+    }
+  ],
+  "modes": [
+    {
+      "id": "file",
+      "options": {
+        "runningMode": "AUDIO_CLIPS"
+      }
+    },
+    {
+      "id": "stream",
+      "platforms": ["python", "android", "ios"],
+      "options": {
+        "runningMode": "AUDIO_STREAM"
+      }
+    },
+    {
+      "id": "mic",
+      "platforms": ["web"],
+      "options": {
+        "runningMode": "AUDIO_STREAM",
+        "input": "mic"
+      }
+    }
+  ],
+  "unsupported": [
+    {
+      "platform": "android",
+      "model": "yamnet",
+      "delegate": "GPU",
+      "error": [
+        "glMapBufferRange in third_party/tensorflow/lite/delegates/gpu/cl/gl_interop.cc",
+        "Model contains operations or configurations not supported by the GPU delegate",
+        "Only CPU delegate is supported."
+      ],
+      "reason": "The Android GPU delegate rejects YAMNet (MediaPipe 1.4.0+ explicitly rejects non-CPU delegates up front; 1.3.x failed LiteRT compilation on its STFT/mel-spectrogram ops, and earlier releases failed GL/CL interop)."
+    }
+  ],
+  "tests": [
+    {
+      "modes": ["file", "stream"],
+      "about": "The 4.27 s speech clip is classified in one call. Each of its four full windows must be labelled Speech.",
+      "note": "YAMNet classifies windows of 0.975 s. The clip of 4.27 s has four full windows and a shorter fifth one, which is not checked. In stream mode the task flushes that last window when it is closed, with the largest possible timestamp, so only the timestamps of the full windows are checked.",
+      "options": {
+        "maxResults": 4
+      },
+      "steps": [
+        {
+          "key": "speech_16000_hz_mono.wav",
+          "audio": "speech_16000_hz_mono.wav",
+          "caption": "Speech clip (4.27 s)"
+        }
+      ],
+      "expect": {
+        "type": "audioClassification",
+        "label": "Speech",
+        "minScore": 0.5,
+        "fullWindows": 4,
+        "results": 5,
+        "windowMs": 975,
+        "maxResults": 4,
+        "stream": false
+      },
+      "inMode": {
+        "stream": {
+          "about": "The 4.27 s speech clip is classified asynchronously, as a stream. Each of its four full windows must be labelled Speech.",
+          "expect": {
+            "stream": true
+          }
+        }
+      }
+    },
+    {
+      "modes": ["mic"],
+      "about": "The speech clip is fed through a live microphone stream on a loop. Enough chunks must be labelled Speech and almost none as anything else.",
+      "note": "Chunks that fall in a pause may be inconclusive, so at least 5 chunks and 90% of labelled chunks must be Speech with score >= 0.5.",
+      "steps": [
+        {
+          "key": "speech_16000_hz_mono.wav",
+          "audio": "speech_16000_hz_mono.wav",
+          "caption": "Speech clip, looped through the fake microphone"
+        }
+      ],
+      "expect": {
+        "type": "audioStream",
+        "label": "Speech",
+        "minScore": 0.5,
+        "minMatches": 5,
+        "minFraction": 0.9
+      }
+    }
+  ]
+}

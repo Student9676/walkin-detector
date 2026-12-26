@@ -1,0 +1,589 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		22362ECF776FA9DA38574EBC /* MediaPipeTasksText in Frameworks */ = {isa = PBXBuildFile; productRef = 746BAC19A6F02C1542432642 /* MediaPipeTasksText */; };
+		3A0000010000000000000001 /* MediaPipeSampleUI in Frameworks */ = {isa = PBXBuildFile; productRef = 3A0000020000000000000001 /* MediaPipeSampleUI */; };
+		3A0000010000000000000002 /* MediaPipeSampleTesting in Frameworks */ = {isa = PBXBuildFile; productRef = 3A0000020000000000000002 /* MediaPipeSampleTesting */; };
+		3A0000030000000000000001 /* TextEmbedderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A0000040000000000000001 /* TextEmbedderApp.swift */; };
+		3A0000030000000000000002 /* TextEmbedderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A0000040000000000000002 /* TextEmbedderView.swift */; };
+		3A0000030000000000000003 /* TextEmbedderViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A0000040000000000000003 /* TextEmbedderViewModel.swift */; };
+		3A0000030000000000000004 /* TextEmbedderHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A0000040000000000000004 /* TextEmbedderHelper.swift */; };
+		3A0000030000000000000005 /* bert_embedder.tflite in Resources */ = {isa = PBXBuildFile; fileRef = 3A0000040000000000000005 /* bert_embedder.tflite */; };
+		3A0000030000000000000006 /* embedding_gemma.task in Resources */ = {isa = PBXBuildFile; fileRef = 3A0000040000000000000006 /* embedding_gemma.task */; };
+		BF5EECD92ABC2F9400189276 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BF5EECD82ABC2F9400189276 /* Assets.xcassets */; };
+		BF5EECE72ABC2F9400189276 /* TextEmbedderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF5EECE62ABC2F9400189276 /* TextEmbedderTests.swift */; };
+		BF5EED032AC2BBC800189276 /* universal_sentence_encoder.tflite in Resources */ = {isa = PBXBuildFile; fileRef = BF5EED022AC2BBC800189276 /* universal_sentence_encoder.tflite */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		BF5EECE32ABC2F9400189276 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BF5EECC42ABC2F9300189276 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BF5EECCB2ABC2F9300189276;
+			remoteInfo = TextEmbedder;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		3A0000040000000000000001 /* TextEmbedderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextEmbedderApp.swift; sourceTree = "<group>"; };
+		3A0000040000000000000002 /* TextEmbedderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextEmbedderView.swift; sourceTree = "<group>"; };
+		3A0000040000000000000003 /* TextEmbedderViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextEmbedderViewModel.swift; sourceTree = "<group>"; };
+		3A0000040000000000000004 /* TextEmbedderHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextEmbedderHelper.swift; sourceTree = "<group>"; };
+		3A0000040000000000000005 /* bert_embedder.tflite */ = {isa = PBXFileReference; lastKnownFileType = file; path = bert_embedder.tflite; sourceTree = "<group>"; };
+		3A0000040000000000000006 /* embedding_gemma.task */ = {isa = PBXFileReference; lastKnownFileType = file; path = embedding_gemma.task; sourceTree = "<group>"; };
+		BF5EECCC2ABC2F9300189276 /* TextEmbedder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TextEmbedder.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BF5EECD82ABC2F9400189276 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BF5EECDD2ABC2F9400189276 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		BF5EECE22ABC2F9400189276 /* TextEmbedderTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TextEmbedderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BF5EECE62ABC2F9400189276 /* TextEmbedderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextEmbedderTests.swift; sourceTree = "<group>"; };
+		BF5EED022AC2BBC800189276 /* universal_sentence_encoder.tflite */ = {isa = PBXFileReference; lastKnownFileType = file; path = universal_sentence_encoder.tflite; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		BF5EECC92ABC2F9300189276 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				22362ECF776FA9DA38574EBC /* MediaPipeTasksText in Frameworks */,
+				3A0000010000000000000001 /* MediaPipeSampleUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BF5EECDF2ABC2F9400189276 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3A0000010000000000000002 /* MediaPipeSampleTesting in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		BF5EECC32ABC2F9300189276 = {
+			isa = PBXGroup;
+			children = (
+				BF5EECCE2ABC2F9300189276 /* TextEmbedder */,
+				BF5EECE52ABC2F9400189276 /* TextEmbedderTests */,
+				BF5EECCD2ABC2F9300189276 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BF5EECCD2ABC2F9300189276 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BF5EECCC2ABC2F9300189276 /* TextEmbedder.app */,
+				BF5EECE22ABC2F9400189276 /* TextEmbedderTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BF5EECCE2ABC2F9300189276 /* TextEmbedder */ = {
+			isa = PBXGroup;
+			children = (
+				3A0000040000000000000001 /* TextEmbedderApp.swift */,
+				3A0000040000000000000002 /* TextEmbedderView.swift */,
+				3A0000040000000000000003 /* TextEmbedderViewModel.swift */,
+				3A0000040000000000000004 /* TextEmbedderHelper.swift */,
+				BF5EECD82ABC2F9400189276 /* Assets.xcassets */,
+				BF5EECDD2ABC2F9400189276 /* Info.plist */,
+				BF5EED022AC2BBC800189276 /* universal_sentence_encoder.tflite */,
+				3A0000040000000000000005 /* bert_embedder.tflite */,
+				3A0000040000000000000006 /* embedding_gemma.task */,
+			);
+			path = TextEmbedder;
+			sourceTree = "<group>";
+		};
+		BF5EECE52ABC2F9400189276 /* TextEmbedderTests */ = {
+			isa = PBXGroup;
+			children = (
+				BF5EECE62ABC2F9400189276 /* TextEmbedderTests.swift */,
+			);
+			path = TextEmbedderTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BF5EECCB2ABC2F9300189276 /* TextEmbedder */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BF5EECF62ABC2F9400189276 /* Build configuration list for PBXNativeTarget "TextEmbedder" */;
+			buildPhases = (
+				BF5EED042AC40EB100189276 /* Download Models */,
+				BF5EECC82ABC2F9300189276 /* Sources */,
+				BF5EECC92ABC2F9300189276 /* Frameworks */,
+				BF5EECCA2ABC2F9300189276 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TextEmbedder;
+			packageProductDependencies = (
+				746BAC19A6F02C1542432642 /* MediaPipeTasksText */,
+				3A0000020000000000000001 /* MediaPipeSampleUI */,
+			);
+			productName = TextEmbedder;
+			productReference = BF5EECCC2ABC2F9300189276 /* TextEmbedder.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BF5EECE12ABC2F9400189276 /* TextEmbedderTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BF5EECF92ABC2F9400189276 /* Build configuration list for PBXNativeTarget "TextEmbedderTests" */;
+			buildPhases = (
+				BF5EECDE2ABC2F9400189276 /* Sources */,
+				BF5EECDF2ABC2F9400189276 /* Frameworks */,
+				BF5EECE02ABC2F9400189276 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BF5EECE42ABC2F9400189276 /* PBXTargetDependency */,
+			);
+			name = TextEmbedderTests;
+			packageProductDependencies = (
+				3A0000020000000000000002 /* MediaPipeSampleTesting */,
+			);
+			productName = TextEmbedderTests;
+			productReference = BF5EECE22ABC2F9400189276 /* TextEmbedderTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		BF5EECC42ABC2F9300189276 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					BF5EECCB2ABC2F9300189276 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					BF5EECE12ABC2F9400189276 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = BF5EECCB2ABC2F9300189276;
+					};
+				};
+			};
+			buildConfigurationList = BF5EECC72ABC2F9300189276 /* Build configuration list for PBXProject "TextEmbedder" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = BF5EECC32ABC2F9300189276;
+			packageReferences = (
+				04E5518C8AB441091188FD7F /* XCRemoteSwiftPackageReference "mediapipe" */,
+				3A0000050000000000000001 /* XCLocalSwiftPackageReference "../../../ios-common" */,
+			);
+			productRefGroup = BF5EECCD2ABC2F9300189276 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BF5EECCB2ABC2F9300189276 /* TextEmbedder */,
+				BF5EECE12ABC2F9400189276 /* TextEmbedderTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BF5EECCA2ABC2F9300189276 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF5EED032AC2BBC800189276 /* universal_sentence_encoder.tflite in Resources */,
+				3A0000030000000000000005 /* bert_embedder.tflite in Resources */,
+				3A0000030000000000000006 /* embedding_gemma.task in Resources */,
+				BF5EECD92ABC2F9400189276 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BF5EECE02ABC2F9400189276 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		BF5EED042AC40EB100189276 /* Download Models */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Download Models";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/RunScripts/download_models.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BF5EECC82ABC2F9300189276 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3A0000030000000000000001 /* TextEmbedderApp.swift in Sources */,
+				3A0000030000000000000002 /* TextEmbedderView.swift in Sources */,
+				3A0000030000000000000003 /* TextEmbedderViewModel.swift in Sources */,
+				3A0000030000000000000004 /* TextEmbedderHelper.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BF5EECDE2ABC2F9400189276 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF5EECE72ABC2F9400189276 /* TextEmbedderTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BF5EECE42ABC2F9400189276 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BF5EECCB2ABC2F9300189276 /* TextEmbedder */;
+			targetProxy = BF5EECE32ABC2F9400189276 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		BF5EECF42ABC2F9400189276 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				"ARCHS[sdk=macosx*]" = arm64;
+				"EXCLUDED_ARCHS[sdk=macosx*]" = x86_64;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = auto;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		BF5EECF52ABC2F9400189276 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				"ARCHS[sdk=macosx*]" = arm64;
+				"EXCLUDED_ARCHS[sdk=macosx*]" = x86_64;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = auto;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		BF5EECF72ABC2F9400189276 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TextEmbedder/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.google.mediapipe.examples.TextEmbedder;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BF5EECF82ABC2F9400189276 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TextEmbedder/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.google.mediapipe.examples.TextEmbedder;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BF5EECFA2ABC2F9400189276 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.google.mediapipe.examples.TextEmbedderTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TextEmbedder.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TextEmbedder";
+			};
+			name = Debug;
+		};
+		BF5EECFB2ABC2F9400189276 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.google.mediapipe.examples.TextEmbedderTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TextEmbedder.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TextEmbedder";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		BF5EECC72ABC2F9300189276 /* Build configuration list for PBXProject "TextEmbedder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BF5EECF42ABC2F9400189276 /* Debug */,
+				BF5EECF52ABC2F9400189276 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BF5EECF62ABC2F9400189276 /* Build configuration list for PBXNativeTarget "TextEmbedder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BF5EECF72ABC2F9400189276 /* Debug */,
+				BF5EECF82ABC2F9400189276 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BF5EECF92ABC2F9400189276 /* Build configuration list for PBXNativeTarget "TextEmbedderTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BF5EECFA2ABC2F9400189276 /* Debug */,
+				BF5EECFB2ABC2F9400189276 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		3A0000050000000000000001 /* XCLocalSwiftPackageReference "../../../ios-common" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../../ios-common";
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		04E5518C8AB441091188FD7F /* XCRemoteSwiftPackageReference "mediapipe" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google-ai-edge/mediapipe";
+			requirement = {
+				branch = master;
+				kind = branch;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		3A0000020000000000000001 /* MediaPipeSampleUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3A0000050000000000000001 /* XCLocalSwiftPackageReference "../../../ios-common" */;
+			productName = MediaPipeSampleUI;
+		};
+		3A0000020000000000000002 /* MediaPipeSampleTesting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3A0000050000000000000001 /* XCLocalSwiftPackageReference "../../../ios-common" */;
+			productName = MediaPipeSampleTesting;
+		};
+		746BAC19A6F02C1542432642 /* MediaPipeTasksText */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 04E5518C8AB441091188FD7F /* XCRemoteSwiftPackageReference "mediapipe" */;
+			productName = MediaPipeTasksText;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = BF5EECC42ABC2F9300189276 /* Project object */;
+}

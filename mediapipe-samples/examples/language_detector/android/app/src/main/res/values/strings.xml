@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ~ Copyright 2026 The MediaPipe Authors. All Rights Reserved.
+    ~
+    ~ Licensed under the Apache License, Version 2.0 (the "License");
+    ~ you may not use this file except in compliance with the License.
+    ~ You may obtain a copy of the License at
+    ~
+    ~       http://www.apache.org/licenses/LICENSE-2.0
+    ~
+    ~ Unless required by applicable law or agreed to in writing, software
+    ~ distributed under the License is distributed on an "AS IS" BASIS,
+    ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    ~ See the License for the specific language governing permissions and
+    ~ limitations under the License.
+-->
+<resources>
+    <string name="app_name">Language Detector</string>
+    <string name="label_examples">Try an example</string>
+    <string name="label_input_text">Input text</string>
+    <string name="default_edit_text">你好！我爱小猫</string>
+    <string name="hint_input_text">Enter text in any language…</string>
+    <string name="detect_btn_text">Detect language</string>
+    <string name="status_loading_model">Loading model…</string>
+    <string name="status_detecting">Detecting…</string>
+    <string name="label_detected_language">Detected language</string>
+    <string name="label_top_predictions">Top predictions</string>
+    <string name="label_no_confident_match">No language met the confidence threshold.</string>
+    <string name="label_inference_time">Inference</string>
+    <string name="label_top_score">Confidence</string>
+    <string name="label_code">Code</string>
+    <string name="settings_title">Detector Settings</string>
+    <string name="label_max_results">Max results</string>
+    <string name="label_delegate">Delegate</string>
+    <string name="max_results_description">Maximum number of top language candidates returned above 0.1% confidence.</string>
+    <string name="label_accelerator_cpu">Accelerator: CPU</string>
+    <string name="delegate_hint">Language detection runs on CPU (TFLite GPU delegate is not supported for this graph).</string>
+    <string name="action_done">Done</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_use_cpu">Use CPU</string>
+    <string name="cd_open_settings">Open detector settings</string>
+    <string name="cd_clear_text">Clear text</string>
+</resources>

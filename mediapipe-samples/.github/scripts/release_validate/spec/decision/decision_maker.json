@@ -1,0 +1,106 @@
+{
+  "domain": "decision",
+  "task": "decision_maker",
+  "heading": "Decision Maker",
+  "samples": {
+    "python": "examples/decision_maker/python/decision_maker.py",
+    "android": "examples/decision_maker/android",
+    "ios": "examples/decision_maker/ios",
+    "web": "#/decision/decision_maker"
+  },
+  "delegates": {
+    "web": ["GPU"]
+  },
+  "models": [
+    {"id": "embeddinggemma2_text_270m", "asset": "embeddinggemma-2-text-270m.litertlm", "large": true},
+    {"id": "embeddinggemma2_text_vision_440m", "asset": "embeddinggemma-2-text-vision-440m.litertlm", "large": true, "platforms": ["web"]},
+    {"id": "embeddinggemma2_740m", "asset": "embeddinggemma-2-740m.litertlm", "large": true, "platforms": ["web"]}
+  ],
+  "modes": [
+    {"id": "triage", "options": {"evaluate": "schema"}},
+    {"id": "individual", "platforms": ["python", "android", "ios"], "options": {"evaluate": "individual"}},
+    {"id": "boolean", "platforms": ["web"], "options": {"evaluate": "boolean"}},
+    {"id": "choice", "platforms": ["web"], "options": {"evaluate": "choice"}},
+    {"id": "score", "platforms": ["web"], "options": {"evaluate": "score"}},
+    {"id": "json", "platforms": ["web"], "options": {"evaluate": "json"}}
+  ],
+  "tests": [
+    {
+      "about": "Each support ticket is triaged via evaluate_schema. The outage must be judged an urgent outage, a bug and the most severe; the others not urgent, and assigned to their department.",
+      "note": "Support tickets, triaged with the three questions of the sample: is it an outage that stops customers, which department owns it, and how severe is it. The answers follow from the text: the first reports a crash that locks customers out, the second asks for a refund, the third suggests a feature. The outage is plainly the most severe. Mode \"triage\" asks all questions in one call (evaluate_schema); mode \"individual\" asks each on its own.",
+      "questions": {
+        "urgent": {
+          "type": "boolean",
+          "condition": "The ticket reports an outage that stops customers from using the product."
+        },
+        "department": {
+          "type": "choice",
+          "criteria": {
+            "bug": "A software defect, crash or outage.",
+            "billing": "An invoice, charge, refund or payment.",
+            "feature_request": "A suggestion for a new feature or an improvement."
+          }
+        },
+        "severity": {
+          "type": "score",
+          "rubric": [
+            "No impact: a question or a suggestion.",
+            "Minor inconvenience.",
+            "A problem that has a workaround.",
+            "A major problem for some customers.",
+            "Critical: the product is down for customers."
+          ]
+        }
+      },
+      "steps": [
+        {
+          "key": "outage ticket",
+          "text": "Urgent: our production database pipeline crashes with a fatal segfault and customers cannot sign in!",
+          "caption": "outage ticket: urgent=True, department=bug",
+          "expect": {"urgent": true, "department": "bug"}
+        },
+        {
+          "key": "billing ticket",
+          "text": "We were charged twice on invoice #4821 this month, can you refund the duplicate?",
+          "caption": "billing ticket: urgent=False, department=billing",
+          "expect": {"urgent": false, "department": "billing"}
+        },
+        {
+          "key": "feature request",
+          "text": "It would be nice if the analytics dashboard had a dark mode toggle.",
+          "caption": "feature request: urgent=False, department=feature_request",
+          "expect": {"urgent": false, "department": "feature_request"}
+        }
+      ],
+      "expect": {
+        "type": "decisions",
+        "departments": ["bug", "billing", "feature_request"],
+        "levels": 5,
+        "severityOrder": [
+          {"higher": "outage ticket", "lower": "billing ticket", "by": 1.0},
+          {"higher": "outage ticket", "lower": "feature request", "by": 1.0}
+        ]
+      },
+      "inMode": {
+        "individual": {
+          "about": "Each support ticket is triaged via evaluate_boolean/choice/score. The outage must be judged an urgent outage, a bug and the most severe; the others not urgent, and assigned to their department."
+        },
+        "boolean": {
+          "about": "Each support ticket is evaluated with the boolean urgency question. The outage must be judged urgent and the others not urgent.",
+          "expect": {"questions": ["urgent"]}
+        },
+        "choice": {
+          "about": "Each support ticket is evaluated with the department choice question. Each must be assigned to its department.",
+          "expect": {"questions": ["department"]}
+        },
+        "score": {
+          "about": "Each support ticket is evaluated with the severity score question. The outage must be judged the most severe.",
+          "expect": {"questions": ["severity"]}
+        },
+        "json": {
+          "about": "Each support ticket is triaged via the JSON schema tab. The outage must be judged an urgent outage, a bug and the most severe; the others not urgent, and assigned to their department."
+        }
+      }
+    }
+  ]
+}

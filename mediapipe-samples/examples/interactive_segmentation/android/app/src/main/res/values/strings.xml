@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ~ Copyright 2026 The MediaPipe Authors. All Rights Reserved.
+    ~
+    ~ Licensed under the Apache License, Version 2.0 (the "License");
+    ~ you may not use this file except in compliance with the License.
+    ~ You may obtain a copy of the License at
+    ~
+    ~       http://www.apache.org/licenses/LICENSE-2.0
+    ~
+    ~ Unless required by applicable law or agreed to in writing, software
+    ~ distributed under the License is distributed on an "AS IS" BASIS,
+    ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    ~ See the License for the specific language governing permissions and
+    ~ limitations under the License.
+-->
+<resources>
+    <string name="app_name">Interactive Segmentation</string>
+    <string name="subtitle_magic_touch">MagicTouch · Draw strokes to segment</string>
+
+    <string name="empty_title">Select or capture a photo</string>
+    <string name="empty_body">Try the bundled sample image or pick a photo, then draw positive, negative, or lasso strokes to isolate an object.</string>
+
+    <string name="action_try_sample">Try sample</string>
+    <string name="action_pick_image">Pick photo</string>
+    <string name="action_take_photo">Camera</string>
+    <string name="action_clear_strokes">Clear</string>
+    <string name="action_undo_stroke">Undo</string>
+    <string name="action_retry">Retry</string>
+
+    <string name="brush_positive">Positive</string>
+    <string name="brush_negative">Negative</string>
+    <string name="brush_lasso">Lasso</string>
+
+    <string name="label_inference_time">Inference</string>
+    <string name="label_strokes">Strokes</string>
+    <string name="label_coverage">Selected</string>
+    <string name="label_delegate">Delegate</string>
+    <string name="status_segmenting">Segmenting…</string>
+
+    <string name="settings_title">Segmenter settings</string>
+    <string name="cd_open_settings">Model and hardware settings</string>
+    <string name="action_done">Done</string>
+    <string name="action_use_cpu">Use CPU</string>
+</resources>

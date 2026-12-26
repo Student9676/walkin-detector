@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ~ Copyright 2026 The MediaPipe Authors. All Rights Reserved.
+    ~
+    ~ Licensed under the Apache License, Version 2.0 (the "License");
+    ~ you may not use this file except in compliance with the License.
+    ~ You may obtain a copy of the License at
+    ~
+    ~       http://www.apache.org/licenses/LICENSE-2.0
+    ~
+    ~ Unless required by applicable law or agreed to in writing, software
+    ~ distributed under the License is distributed on an "AS IS" BASIS,
+    ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    ~ See the License for the specific language governing permissions and
+    ~ limitations under the License.
+-->
+<resources>
+    <string name="app_name">Text Embedder</string>
+    <string name="label_examples">Try an example</string>
+    <string name="label_context_mode">Task format</string>
+    <string name="label_document_title">Document title (optional)</string>
+    <string name="hint_document_title">e.g. On-Device Privacy Architecture</string>
+    <string name="label_text_a">Text A</string>
+    <string name="label_text_b">Text B</string>
+    <string name="label_query_text">Text A · Query</string>
+    <string name="label_document_text">Text B · Document</string>
+    <string name="default_hint_first_text">MediaPipe offers cross-platform, customizable ML solutions for live and streaming media.</string>
+    <string name="default_hint_second_text">I use MediaPipe to create amazing things with text, audio, and visual content.</string>
+    <string name="btn_compare">Compare similarity</string>
+    <string name="status_loading_model">Loading model…</string>
+    <string name="status_comparing">Comparing…</string>
+    <string name="tv_similarity">Cosine similarity</string>
+    <string name="similarity_very_high">Very similar</string>
+    <string name="similarity_moderate">Moderately similar</string>
+    <string name="similarity_low">Low similarity</string>
+    <string name="label_inference_time">Inference</string>
+    <string name="label_dimensions">Dimensions</string>
+    <string name="label_models">Model</string>
+    <string name="label_delegate">Delegate</string>
+    <string name="label_l2_normalize">L2 normalize</string>
+    <string name="description_l2_normalize">Normalize output embedding vectors to unit L2 length.</string>
+    <string name="label_quantize">Scalar quantize</string>
+    <string name="description_quantize">Quantize embedding vectors to 8-bit integers via scalar quantization.</string>
+    <string name="settings_title">Model Settings</string>
+    <string name="label_accelerator_cpu">Accelerator: CPU</string>
+    <string name="delegate_hint">Text embedding models run on CPU (TFLite GPU delegate is not supported for these graphs).</string>
+    <string name="action_done">Done</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_use_cpu">Use CPU</string>
+    <string name="cd_open_settings">Open model and hardware settings</string>
+    <string name="cd_clear_text">Clear text</string>
+    <string name="cd_swap_texts">Swap Text A and Text B</string>
+</resources>

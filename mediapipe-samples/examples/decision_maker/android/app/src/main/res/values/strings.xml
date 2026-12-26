@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright 2026 The MediaPipe Authors.
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+-->
+<resources>
+    <string name="app_name">Decision Maker</string>
+    <string name="cd_open_settings">Model and accelerator settings</string>
+
+    <string name="tab_boolean">Boolean</string>
+    <string name="tab_choice">Choice</string>
+    <string name="tab_score">Score</string>
+    <string name="tab_triage">Triage</string>
+
+    <string name="title_triage_schema">Schema evaluation (evaluateJson)</string>
+    <string name="helper_triage_schema">Evaluates the Boolean (urgent), Choice (department), and Score (severity) tabs together in a single schema call.</string>
+    <string name="btn_load_triage_preset">Load support ticket preset</string>
+
+    <string name="label_input_text">Input text</string>
+    <string name="label_condition">Condition</string>
+    <string name="label_instructions">Instructions</string>
+
+    <string name="title_options">Options</string>
+    <string name="helper_options">The model picks the option that best matches the input text.</string>
+    <string name="hint_option_key">Option key</string>
+    <string name="btn_add_option">Add option</string>
+
+    <string name="title_rubric">Rubric levels</string>
+    <string name="helper_rubric">Order from lowest (1) to highest. Short, concrete descriptions give more accurate scores.</string>
+    <string name="hint_level_label">Level name</string>
+    <string name="btn_add_level">Add level</string>
+
+    <string name="hint_description">Description (optional)</string>
+    <string name="cd_remove_item">Remove</string>
+
+    <string name="label_result">Decision</string>
+    <string name="result_most_likely">Most likely: %1$s</string>
+    <string name="result_threshold">Yes when P(yes) ≥ %1$.2f</string>
+    <string name="title_threshold">Threshold</string>
+    <string name="helper_threshold">Answer Yes when the Yes probability is at least this value.</string>
+    <string name="result_yes">Yes</string>
+    <string name="result_no">No</string>
+
+    <string name="btn_evaluate">Evaluate</string>
+    <string name="status_loading_model">Loading model…</string>
+    <string name="status_evaluating">Evaluating…</string>
+    <string name="tv_result_placeholder">Edit the question, then tap Evaluate.</string>
+
+    <string name="label_inference_time">Inference</string>
+    <string name="label_delegate">Delegate</string>
+    <string name="label_model">Model</string>
+    <string name="settings_title">Decision settings</string>
+    <string name="model_hint">GLiNER S256 (~980 MB) requires pushing gliner_s256.task to device storage (see README).</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_done">Done</string>
+</resources>
