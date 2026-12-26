@@ -1095,7 +1095,7 @@ private fun CameraPreviewWithAnalyzer(
     }
 }
 
-private const val DEFAULT_ZOOM_RATIO = 0.4f
+private const val DEFAULT_ZOOM_RATIO = 1.0f
 
 private data class CameraZoomOption(
     val label: String,
@@ -1475,7 +1475,7 @@ private fun DummyLightStatusPanel(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
-                text = if (dummyLightOn) "Light: ON" else "Light: OFF",
+                text = if (dummyLightOn) "Status: Entered" else "Status: Left",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 color =
@@ -1485,7 +1485,7 @@ private fun DummyLightStatusPanel(
             )
             if (logs.isEmpty()) {
                 Text(
-                    text = "No dummy light events yet",
+                    text = "No enter/leave events yet",
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

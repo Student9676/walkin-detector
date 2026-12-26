@@ -152,6 +152,10 @@ class ObjectDetectorViewModel(appContext: Context) : ViewModel() {
     private var lastPeopleCount: Int = 0
     private var disappearanceTimerStarted: Boolean = false
     private var lastTimerLogStep: Long = 0L
+    private var activeVisitorId: String? = null
+    private var visitorHasTriggeredEnter: Boolean = false
+    private var lastVisitorCenter: Float? = null
+    private var lastVisitorSeenMs: Long = 0L
     private var disappearanceCheckJob: Job? = null
 
     init {
@@ -199,29 +203,55 @@ class ObjectDetectorViewModel(appContext: Context) : ViewModel() {
                     val box = firstPerson.boundingBox()
                     val cx = (((box.left + box.right) / 2f) / imgW).coerceIn(0f, 1f)
                     val score = firstPerson.categories().firstOrNull()?.score()
-                    val wasTimerRunning: Boolean
+
+                    val visitorIdToLog: String?
+                    val shouldTriggerEnter: Boolean
+
                     synchronized(doorwayLock) {
+                        val timeSinceLastSeen = now - lastVisitorSeenMs
+                        val centerDelta = lastVisitorCenter?.let { kotlin.math.abs(cx - it) } ?: 1f
+
+                        if (activeVisitorId == null || timeSinceLastSeen > 2000L || (lastVisitorCenter != null && lastVisitorCenter!! < DOOR_LINE_X != (cx < DOOR_LINE_X) && centerDelta > 0.35f)) {
+                            activeVisitorId = "visitor_" + java.util.UUID.randomUUID().toString().substring(0, 6)
+                            val startedInRoom = (cx >= DOOR_LINE_X)
+                            visitorHasTriggeredEnter = startedInRoom
+                        }
+
+                        lastVisitorSeenMs = now
+                        lastVisitorCenter = cx
                         lastPersonSeenMs = now
                         lastPersonCenterX = cx
                         lastPersonScore = score
                         lastInferenceMs = resultBundle.inferenceTime
                         lastPeopleCount = people.size
-                        wasTimerRunning = disappearanceTimerStarted
                         disappearanceTimerStarted = false
                         lastTimerLogStep = 0L
+
+                        if (cx < DOOR_LINE_X && !visitorHasTriggeredEnter) {
+                            visitorHasTriggeredEnter = true
+                            shouldTriggerEnter = true
+                            visitorIdToLog = activeVisitorId
+                        } else {
+                            shouldTriggerEnter = false
+                            visitorIdToLog = null
+                        }
                     }
-                    if (wasTimerRunning) {
+
+                    if (shouldTriggerEnter && visitorIdToLog != null) {
                         updateTimerStatus("Timer: Idle", elapsedMs = 0L)
-                    }
-                    if (!_uiState.value.dummyLightOn) {
                         setDummyLight(
                             on = true,
-                            rule = "person_detected_while_off",
+                            rule = "person_entered_$visitorIdToLog",
                             elapsedMs = 0L,
                         )
                     }
                 } else {
                     synchronized(doorwayLock) {
+                        if (activeVisitorId != null && (now - lastVisitorSeenMs > DISAPPEARANCE_TIMEOUT_MS)) {
+                            activeVisitorId = null
+                            visitorHasTriggeredEnter = false
+                            lastVisitorCenter = null
+                        }
                         lastInferenceMs = resultBundle.inferenceTime
                         lastPeopleCount = 0
                     }
@@ -238,14 +268,21 @@ class ObjectDetectorViewModel(appContext: Context) : ViewModel() {
         synchronized(doorwayLock) {
             val lastSeen = lastPersonSeenMs
             val lastCx = lastPersonCenterX
-            if (lastSeen <= 0L || lastCx == null || lastCx >= DOOR_LINE_X) return
+            // If last seen position was in room side (lastCx >= DOOR_LINE_X) or never seen, do NOT send leave signal.
+            if (lastSeen <= 0L || lastCx == null || lastCx >= DOOR_LINE_X) {
+                if (disappearanceTimerStarted) {
+                    disappearanceTimerStarted = false
+                    lastTimerLogStep = 0L
+                }
+                return
+            }
 
             val elapsed = (nowMs - lastSeen).coerceAtLeast(0L)
             elapsedSnapshot = elapsed
             if (!disappearanceTimerStarted) {
                 disappearanceTimerStarted = true
                 lastTimerLogStep = 0L
-                timerText = "Timer: Started 5s doorway timeout"
+                timerText = "Timer: Started 2.5s doorway timeout"
             }
 
             if (elapsed >= DISAPPEARANCE_TIMEOUT_MS) {
@@ -257,7 +294,7 @@ class ObjectDetectorViewModel(appContext: Context) : ViewModel() {
                 val step = elapsed / TIMER_LOG_INTERVAL_MS
                 if (step > lastTimerLogStep) {
                     lastTimerLogStep = step
-                    timerText = "Timer: ${elapsed / 1_000L}s / 5s elapsed"
+                    timerText = "Timer: ${elapsed / 1_000L}s / 2.5s elapsed"
                 }
             }
         }
@@ -265,7 +302,7 @@ class ObjectDetectorViewModel(appContext: Context) : ViewModel() {
         if (shouldTurnOff) {
             setDummyLight(
                 on = false,
-                rule = "disappeared_5s_in_doorway",
+                rule = "disappeared_in_doorframe",
                 elapsedMs = elapsedSnapshot,
             )
         }
@@ -281,7 +318,7 @@ class ObjectDetectorViewModel(appContext: Context) : ViewModel() {
         val scoreStr = (score as? Float)?.let { String.format(Locale.US, "%.2f", it) } ?: "none"
         val inferStr = (inferMs as? Long)?.toString() ?: "none"
         val elapsedStr = elapsedMs?.toString() ?: "none"
-        return "light=${if (state.dummyLightOn) "ON" else "OFF"} " +
+        return "status=${if (state.dummyLightOn) "ENTERED" else "LEFT"} " +
             "model=${state.model.shortLabel} delegate=${state.delegate.displayName} " +
             "threshold=${String.format(Locale.US, "%.2f", state.threshold)} " +
             "maxResults=${state.maxResults} " +
@@ -301,11 +338,19 @@ class ObjectDetectorViewModel(appContext: Context) : ViewModel() {
 
     private fun setDummyLight(on: Boolean, rule: String, elapsedMs: Long? = null) {
         val timestamp = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
-        val action = if (on) "ON" else "OFF"
-        val line = "[$timestamp] DUMMY -> $action (rule: $rule)"
+        val action = if (on) "ENTER" else "LEAVE"
+        val line = "[$timestamp] DOORWAY -> $action (rule: $rule)"
         var changed = false
         _uiState.update { state ->
-            if (state.dummyLightOn == on) {
+            if (on && state.dummyLightOn) {
+                // If light is already on, still trigger enter event sequence (sound and log)
+                changed = true
+                state.copy(
+                    dummyLightOn = true,
+                    dummyEventSeq = state.dummyEventSeq + 1,
+                    dummyLogs = (listOf(line) + state.dummyLogs).take(MAX_DUMMY_LOGS),
+                )
+            } else if (state.dummyLightOn == on) {
                 state
             } else {
                 changed = true
