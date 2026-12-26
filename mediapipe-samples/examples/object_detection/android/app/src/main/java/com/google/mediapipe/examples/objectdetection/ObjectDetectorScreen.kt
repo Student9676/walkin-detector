@@ -25,8 +25,9 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.display.DisplayManager
+import android.media.AudioAttributes
 import android.media.AudioManager
-import android.media.ToneGenerator
+import android.media.SoundPool
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Handler
@@ -548,16 +549,46 @@ private fun CameraDetectionPane(
                 }
             }
 
-            // Single reused ToneGenerator for dummy light state changes, released on dispose.
-            val toneGenerator = remember {
-                runCatching { ToneGenerator(AudioManager.STREAM_ALARM, 80) }.getOrNull()
+            // Single reused SoundPool for playing notification_tone.wav from assets.
+            val context = LocalContext.current
+            val soundPool =
+                remember {
+                    SoundPool.Builder()
+                        .setMaxStreams(1)
+                        .setAudioAttributes(
+                            AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ALARM)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                .build()
+                        )
+                        .build()
+                }
+            var soundId by remember { mutableStateOf<Int?>(null) }
+
+            DisposableEffect(context) {
+                val id =
+                    runCatching {
+                        context.assets.openFd("notification_tone.wav").use { afd ->
+                            soundPool.load(afd, 1)
+                        }
+                    }.getOrNull()
+                soundId = id
+
+                onDispose {
+                    soundPool.release()
+                }
             }
-            DisposableEffect(Unit) {
-                onDispose { toneGenerator?.release() }
-            }
+
             LaunchedEffect(uiState.dummyEventSeq) {
                 if (uiState.dummyEventSeq > 0) {
-                    toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 120)
+                    val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                    val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+                    audioManager.setStreamVolume(AudioManager.STREAM_ALARM, maxVol, 0)
+                    soundId?.let { id ->
+                        soundPool.play(id, 0.5f, 0.5f, 1, 0, 1f)
+                    }
+                    delay(500L)
+                    audioManager.setStreamVolume(AudioManager.STREAM_ALARM, 0, 0)
                 }
             }
 
