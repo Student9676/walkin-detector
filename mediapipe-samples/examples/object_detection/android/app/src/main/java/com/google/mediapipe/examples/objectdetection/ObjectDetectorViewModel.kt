@@ -690,8 +690,8 @@ class ObjectDetectorViewModel(appContext: Context) : ViewModel() {
     companion object {
         private const val VIDEO_INTERVAL_MS = 300L
         const val DOOR_LINE_X = 0.5f
-        private const val DISAPPEARANCE_TIMEOUT_MS = 5_000L
-        private const val TIMER_LOG_INTERVAL_MS = 2_000L
+        private const val DISAPPEARANCE_TIMEOUT_MS = 2_500L
+        private const val TIMER_LOG_INTERVAL_MS = 1_000L
         private const val DISAPPEARANCE_CHECK_INTERVAL_MS = 500L
         private const val DUMMY_LIGHT_TAG = "DummyLight"
         private const val MAX_DUMMY_LOGS = 20
