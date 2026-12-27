@@ -131,6 +131,7 @@ data class ObjectDetectorUiState(
     val dummyLogs: List<String> = emptyList(),
     val errorMessage: String? = null,
     val errorCode: Int = ObjectDetectorHelper.OTHER_ERROR,
+    val isEnter: Boolean = true
 )
 
 /** ViewModel that serializes MediaPipe object detection work off the main thread and exposes UI state. */
@@ -242,6 +243,7 @@ class ObjectDetectorViewModel(appContext: Context) : ViewModel() {
                 dummyLightOn = inside > 0,
                 dummyEventSeq = state.dummyEventSeq + 1,
                 dummyLogs = (listOf(line) + state.dummyLogs).take(MAX_DUMMY_LOGS),
+                isEnter = isEnter
             )
         }
         // This is the single place every enter/leave passes through, one call per person.

@@ -151,6 +151,9 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 import kotlinx.coroutines.launch
+import android.os.SystemClock
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.input.pointer.PointerEventPass
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -179,6 +182,20 @@ fun ObjectDetectorScreen(
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showLogs by rememberSaveable { mutableStateOf(false) }
     var showBatterySaverOverlay by rememberSaveable { mutableStateOf(false) }
+    var lastTouchTimeMs by rememberSaveable { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+
+    LaunchedEffect(showBatterySaverOverlay, showLogs, showSettings) {
+        if (showBatterySaverOverlay || showLogs) return@LaunchedEffect
+        while (true) {
+            val elapsedMs = SystemClock.elapsedRealtime() - lastTouchTimeMs
+            val remainingMs = 30_000L - elapsedMs
+            if (remainingMs <= 0L) {
+                showBatterySaverOverlay = true
+                break
+            }
+            delay(remainingMs.coerceAtMost(1_000L))
+        }
+    }
 
     if (showLogs) {
         SavedLogsScreen(
@@ -189,7 +206,20 @@ fun ObjectDetectorScreen(
         return
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        if (event.changes.any { it.pressed }) {
+                            lastTouchTimeMs = SystemClock.elapsedRealtime()
+                        }
+                    }
+                }
+            },
+    ) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             topBar = {
@@ -321,7 +351,10 @@ fun ObjectDetectorScreen(
 
         if (showBatterySaverOverlay) {
             BatterySaverOverlayScreen(
-                onDismiss = { showBatterySaverOverlay = false },
+                onDismiss = {
+                    showBatterySaverOverlay = false
+                    lastTouchTimeMs = SystemClock.elapsedRealtime()
+                },
             )
         }
     }
@@ -549,7 +582,7 @@ private fun CameraDetectionPane(
                 }
             }
 
-            // Single reused SoundPool for playing notification_tone.wav from assets.
+// Single reused SoundPool for enter (wav) and leave (mp3) tones from assets.
             val context = LocalContext.current
             val soundPool =
                 remember {
@@ -563,16 +596,22 @@ private fun CameraDetectionPane(
                         )
                         .build()
                 }
-            var soundId by remember { mutableStateOf<Int?>(null) }
+            var enterSoundId by remember { mutableStateOf<Int?>(null) }
+            var leaveSoundId by remember { mutableStateOf<Int?>(null) }
 
             DisposableEffect(context) {
-                val id =
+                enterSoundId =
                     runCatching {
-                        context.assets.openFd("notification_tone.wav").use { afd ->
+                        context.assets.openFd("enter_tone.wav").use { afd ->
                             soundPool.load(afd, 1)
                         }
                     }.getOrNull()
-                soundId = id
+                leaveSoundId =
+                    runCatching {
+                        context.assets.openFd("leave_tone.mp3").use { afd ->
+                            soundPool.load(afd, 1)
+                        }
+                    }.getOrNull()
 
                 onDispose {
                     soundPool.release()
@@ -581,14 +620,20 @@ private fun CameraDetectionPane(
 
             LaunchedEffect(uiState.dummyEventSeq) {
                 if (uiState.dummyEventSeq > 0) {
-                    val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                    val soundId =
+                        if (uiState.isEnter) enterSoundId else leaveSoundId
+                    val audioManager =
+                        context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
                     val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM)
-                    audioManager.setStreamVolume(AudioManager.STREAM_ALARM, maxVol, 0)
+                    val targetVol = (maxVol * 0.6f).roundToInt().coerceIn(0, maxVol)
+                    val previousVol = audioManager.getStreamVolume(AudioManager.STREAM_ALARM)
+
+                    audioManager.setStreamVolume(AudioManager.STREAM_ALARM, targetVol, 0)
                     soundId?.let { id ->
-                        soundPool.play(id, 0.5f, 0.5f, 1, 0, 1f)
+                        soundPool.play(id, 1f, 1f, 1, 0, 1f)
                     }
                     delay(500L)
-                    audioManager.setStreamVolume(AudioManager.STREAM_ALARM, 0, 0)
+                    audioManager.setStreamVolume(AudioManager.STREAM_ALARM, previousVol, 0)
                 }
             }
 
