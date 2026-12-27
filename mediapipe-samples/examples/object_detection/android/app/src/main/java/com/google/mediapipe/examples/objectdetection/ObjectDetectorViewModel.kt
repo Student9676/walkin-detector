@@ -31,6 +31,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.objectdetector.ObjectDetectorResult
+import com.google.protobuf.NullValue
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -46,6 +47,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 
 enum class DetectorTab {
     CAMERA,
@@ -119,6 +124,8 @@ data class ObjectDetectorUiState(
     val galleryVideoUri: Uri? = null,
     val galleryResult: DetectionFrame? = null,
     val dummyLightOn: Boolean = false,
+    /** How many people the app currently believes are inside (never below zero). */
+    val dummyOccupancy: Int = 0,
     val dummyTimerStatus: String = "Timer: Idle",
     val dummyEventSeq: Int = 0,
     val dummyLogs: List<String> = emptyList(),
@@ -130,6 +137,7 @@ data class ObjectDetectorUiState(
 class ObjectDetectorViewModel(appContext: Context) : ViewModel() {
 
     private val context = appContext.applicationContext
+    private val client = OkHttpClient()
 
     val cameraAnalyzerExecutor: ExecutorService = Executors.newSingleThreadExecutor()
     private val engineDispatcher = cameraAnalyzerExecutor.asCoroutineDispatcher()
@@ -144,28 +152,26 @@ class ObjectDetectorViewModel(appContext: Context) : ViewModel() {
     private var lastGalleryMediaUri: Uri? = null
     private var hasUserSetTorchStrength: Boolean = false
     private val localLogger = LocalEventLogger(context)
-    private val doorwayLock = Any()
-    private var lastPersonSeenMs: Long = 0L
-    private var lastPersonCenterX: Float? = null
-    private var lastPersonScore: Float? = null
-    private var lastInferenceMs: Long? = null
-    private var lastPeopleCount: Int = 0
-    private var disappearanceTimerStarted: Boolean = false
-    private var lastTimerLogStep: Long = 0L
-    private var activeVisitorId: String? = null
-    private var visitorHasTriggeredEnter: Boolean = false
-    private var lastVisitorCenter: Float? = null
-    private var lastVisitorSeenMs: Long = 0L
+    // One session per person in the doorway; see PersonSessionTracker for the rules.
+    private val tracker =
+        PersonSessionTracker(
+            doorLineX = DOOR_LINE_X,
+            disappearanceTimeoutMs = DISAPPEARANCE_TIMEOUT_MS,
+            minHitsToEnter = MIN_HITS_TO_ENTER,
+        )
+    @Volatile private var lastInferenceMs: Long? = null
     private var disappearanceCheckJob: Job? = null
 
     init {
-        // Periodic check ensures the 5s doorway disappearance rule fires even if frames pause.
+        // Periodic check ensures every person's 2.5s doorway timer fires even if frames pause.
         disappearanceCheckJob =
             viewModelScope.launch {
                 while (true) {
                     delay(DISAPPEARANCE_CHECK_INTERVAL_MS)
                     if (_uiState.value.selectedTab == DetectorTab.CAMERA) {
-                        checkDoorwayDisappearance(SystemClock.elapsedRealtime())
+                        val now = SystemClock.elapsedRealtime()
+                        applyDoorwayEvents(tracker.checkTimeouts(now))
+                        refreshTimerStatus(now)
                     }
                 }
             }
@@ -190,142 +196,133 @@ class ObjectDetectorViewModel(appContext: Context) : ViewModel() {
                 if (_uiState.value.selectedTab != DetectorTab.CAMERA) return
                 val result = resultBundle.results.firstOrNull()
                 val imgW = resultBundle.inputImageWidth.toFloat().coerceAtLeast(1f)
+                val imgH = resultBundle.inputImageHeight.toFloat().coerceAtLeast(1f)
                 val now = SystemClock.elapsedRealtime()
+
+                // Every detected person is tracked, not just the first one.
                 val people =
-                    result?.detections().orEmpty().filter { detection ->
-                        detection.categories().firstOrNull()?.categoryName()
-                            .equals("person", ignoreCase = true)
-                    }
-
-                if (people.isNotEmpty()) {
-                    // Use the most confident / first detected person's normalized horizontal center.
-                    val firstPerson = people.first()
-                    val box = firstPerson.boundingBox()
-                    val cx = (((box.left + box.right) / 2f) / imgW).coerceIn(0f, 1f)
-                    val score = firstPerson.categories().firstOrNull()?.score()
-
-                    val visitorIdToLog: String?
-                    val shouldTriggerEnter: Boolean
-
-                    synchronized(doorwayLock) {
-                        val timeSinceLastSeen = now - lastVisitorSeenMs
-                        val centerDelta = lastVisitorCenter?.let { kotlin.math.abs(cx - it) } ?: 1f
-
-                        if (activeVisitorId == null || timeSinceLastSeen > 2000L || (lastVisitorCenter != null && lastVisitorCenter!! < DOOR_LINE_X != (cx < DOOR_LINE_X) && centerDelta > 0.35f)) {
-                            activeVisitorId = "visitor_" + java.util.UUID.randomUUID().toString().substring(0, 6)
-                            val startedInRoom = (cx >= DOOR_LINE_X)
-                            visitorHasTriggeredEnter = startedInRoom
+                    result?.detections().orEmpty()
+                        .filter { detection ->
+                            detection.categories().firstOrNull()?.categoryName()
+                                .equals("person", ignoreCase = true)
+                        }
+                        .map { detection ->
+                            val box = detection.boundingBox()
+                            PersonDetection(
+                                cx = (((box.left + box.right) / 2f) / imgW).coerceIn(0f, 1f),
+                                cy = (((box.top + box.bottom) / 2f) / imgH).coerceIn(0f, 1f),
+                                score = detection.categories().firstOrNull()?.score() ?: 0f,
+                            )
                         }
 
-                        lastVisitorSeenMs = now
-                        lastVisitorCenter = cx
-                        lastPersonSeenMs = now
-                        lastPersonCenterX = cx
-                        lastPersonScore = score
-                        lastInferenceMs = resultBundle.inferenceTime
-                        lastPeopleCount = people.size
-                        disappearanceTimerStarted = false
-                        lastTimerLogStep = 0L
-
-                        if (cx < DOOR_LINE_X && !visitorHasTriggeredEnter) {
-                            visitorHasTriggeredEnter = true
-                            shouldTriggerEnter = true
-                            visitorIdToLog = activeVisitorId
-                        } else {
-                            shouldTriggerEnter = false
-                            visitorIdToLog = null
-                        }
-                    }
-
-                    if (shouldTriggerEnter && visitorIdToLog != null) {
-                        updateTimerStatus("Timer: Idle", elapsedMs = 0L)
-                        setDummyLight(
-                            on = true,
-                            rule = "person_entered_$visitorIdToLog",
-                            elapsedMs = 0L,
-                        )
-                    }
-                } else {
-                    synchronized(doorwayLock) {
-                        if (activeVisitorId != null && (now - lastVisitorSeenMs > DISAPPEARANCE_TIMEOUT_MS)) {
-                            activeVisitorId = null
-                            visitorHasTriggeredEnter = false
-                            lastVisitorCenter = null
-                        }
-                        lastInferenceMs = resultBundle.inferenceTime
-                        lastPeopleCount = 0
-                    }
-                    checkDoorwayDisappearance(now)
-                }
+                lastInferenceMs = resultBundle.inferenceTime
+                applyDoorwayEvents(tracker.update(people, now))
+                refreshTimerStatus(now)
             }
         }
 
-    private fun checkDoorwayDisappearance(nowMs: Long) {
-        if (!_uiState.value.dummyLightOn) return
-        var timerText: String? = null
-        var elapsedSnapshot = 0L
-        var shouldTurnOff = false
-        synchronized(doorwayLock) {
-            val lastSeen = lastPersonSeenMs
-            val lastCx = lastPersonCenterX
-            // If last seen position was in room side (lastCx >= DOOR_LINE_X) or never seen, do NOT send leave signal.
-            if (lastSeen <= 0L || lastCx == null || lastCx >= DOOR_LINE_X) {
-                if (disappearanceTimerStarted) {
-                    disappearanceTimerStarted = false
-                    lastTimerLogStep = 0L
-                }
-                return
-            }
+    /** Applies each enter/leave event, one signal per person. */
+    private fun applyDoorwayEvents(events: List<DoorwayEvent>) {
+        for (event in events) applyDoorwayEvent(event)
+    }
 
-            val elapsed = (nowMs - lastSeen).coerceAtLeast(0L)
-            elapsedSnapshot = elapsed
-            if (!disappearanceTimerStarted) {
-                disappearanceTimerStarted = true
-                lastTimerLogStep = 0L
-                timerText = "Timer: Started 2.5s doorway timeout"
-            }
-
-            if (elapsed >= DISAPPEARANCE_TIMEOUT_MS) {
-                disappearanceTimerStarted = false
-                lastTimerLogStep = 0L
-                timerText = "Timer: Idle"
-                shouldTurnOff = true
-            } else {
-                val step = elapsed / TIMER_LOG_INTERVAL_MS
-                if (step > lastTimerLogStep) {
-                    lastTimerLogStep = step
-                    timerText = "Timer: ${elapsed / 1_000L}s / 2.5s elapsed"
-                }
-            }
-        }
-        timerText?.let { updateTimerStatus(it, elapsedSnapshot) }
-        if (shouldTurnOff) {
-            setDummyLight(
-                on = false,
-                rule = "disappeared_in_doorframe",
-                elapsedMs = elapsedSnapshot,
+    private fun applyDoorwayEvent(event: DoorwayEvent) {
+        val timestamp = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
+        val isEnter = event.type == DoorwayEventType.ENTER
+        val action = if (isEnter) "ENTER" else "LEAVE"
+        var line = ""
+        _uiState.update { state ->
+            // Occupancy never goes below zero; the light mirrors "anyone inside".
+            val inside =
+                if (isEnter) state.dummyOccupancy + 1
+                else (state.dummyOccupancy - 1).coerceAtLeast(0)
+            line = "[$timestamp] DOORWAY -> $action person=${event.visitorId} (rule: ${event.rule}, inside=$inside)"
+            state.copy(
+                dummyOccupancy = inside,
+                dummyLightOn = inside > 0,
+                dummyEventSeq = state.dummyEventSeq + 1,
+                dummyLogs = (listOf(line) + state.dummyLogs).take(MAX_DUMMY_LOGS),
             )
+        }
+        // This is the single place every enter/leave passes through, one call per person.
+        // Sending the event to Home Assistant
+        val mediaType = "application/json".toMediaType()
+        var jsonBody = ""
+        if (isEnter) {
+            jsonBody = """{"event": "enter"}"""
+        } else {
+            jsonBody = """{"event": "leave"}"""
+        }
+        val url = "http://192.168.68.67/api/webhook/6b2c7a308b168b3231eaf556c640682d"
+        val request = Request.Builder()
+            .url(url)
+            .post(jsonBody.toRequestBody(mediaType))
+            .build()
+        val responseBody = try {
+            client.newCall(request).execute().use { response ->
+                if (response.isSuccessful) {
+                    response.body?.string() ?: ""
+                } else {
+                    null
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(DUMMY_LIGHT_TAG, "Webhook POST failed", e)
+            null
+        }
+
+        Log.i(DUMMY_LIGHT_TAG, line)
+        Log.d("POST_RESULT", responseBody ?: "${event.type} POST Request failed")
+        localLogger.log(line, buildTroubleshootingDetails(event.elapsedMs))
+        localLogger.log("POST_RESULT",responseBody ?: "${event.type} POST Request failed")
+    }
+
+    /**
+     * Shows timers for any tracked person whose last observed position is still
+     * on the doorway side, including people first detected on the room side.
+     * Moving back into the room cancels their pending doorway-leave eligibility.
+     */
+    private fun refreshTimerStatus(nowMs: Long) {
+        val pending =
+            tracker.snapshot(nowMs).filter {
+                it.onDoorSide && it.absentMs >= TIMER_VISIBLE_AFTER_MS
+            }
+        val status =
+            if (pending.isEmpty()) {
+                "Timer: Idle"
+            } else {
+                pending.joinToString(prefix = "Timer: ", separator = ", ") {
+                    "${it.id} ${it.absentMs / 1_000L}s / ${DISAPPEARANCE_TIMEOUT_MS / 1_000.0}s"
+                }
+            }
+        if (status != _uiState.value.dummyTimerStatus) {
+            updateTimerStatus(status, pending.maxOfOrNull { it.absentMs })
         }
     }
 
     private fun buildTroubleshootingDetails(elapsedMs: Long? = null): String {
         val state = _uiState.value
-        val (cx, score, inferMs, count) =
-            synchronized(doorwayLock) {
-                listOf(lastPersonCenterX, lastPersonScore, lastInferenceMs, lastPeopleCount)
+        val tracks = tracker.snapshot(SystemClock.elapsedRealtime())
+        val tracksStr =
+            if (tracks.isEmpty()) {
+                "none"
+            } else {
+                tracks.joinToString("|") {
+                    "${it.id}@${String.format(Locale.US, "%.2f", it.cx)}," +
+                        String.format(Locale.US, "%.2f", it.cy)
+                }
             }
-        val cxStr = (cx as? Float)?.let { String.format(Locale.US, "%.3f", it) } ?: "none"
-        val scoreStr = (score as? Float)?.let { String.format(Locale.US, "%.2f", it) } ?: "none"
-        val inferStr = (inferMs as? Long)?.toString() ?: "none"
+        val inferStr = lastInferenceMs?.toString() ?: "none"
         val elapsedStr = elapsedMs?.toString() ?: "none"
         return "status=${if (state.dummyLightOn) "ENTERED" else "LEFT"} " +
+            "inside=${state.dummyOccupancy} " +
             "model=${state.model.shortLabel} delegate=${state.delegate.displayName} " +
             "threshold=${String.format(Locale.US, "%.2f", state.threshold)} " +
             "maxResults=${state.maxResults} " +
             "cam=${if (state.isFrontCamera) "FRONT" else "BACK"} " +
             "flash=${if (state.isFlashEnabled) "ON" else "OFF"} " +
             "doorLineX=${String.format(Locale.US, "%.2f", DOOR_LINE_X)} " +
-            "cx=$cxStr score=$scoreStr people=$count elapsedMs=$elapsedStr inferenceMs=$inferStr"
+            "people=${tracks.size} tracks=[$tracksStr] elapsedMs=$elapsedStr inferenceMs=$inferStr"
     }
 
     private fun updateTimerStatus(status: String, elapsedMs: Long? = null) {
@@ -336,40 +333,23 @@ class ObjectDetectorViewModel(appContext: Context) : ViewModel() {
         _uiState.update { it.copy(dummyTimerStatus = status) }
     }
 
-    private fun setDummyLight(on: Boolean, rule: String, elapsedMs: Long? = null) {
-        val timestamp = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
-        val action = if (on) "ENTER" else "LEAVE"
-        val line = "[$timestamp] DOORWAY -> $action (rule: $rule)"
-        var changed = false
-        _uiState.update { state ->
-            if (on && state.dummyLightOn) {
-                // If light is already on, still trigger enter event sequence (sound and log)
-                changed = true
-                state.copy(
-                    dummyLightOn = true,
-                    dummyEventSeq = state.dummyEventSeq + 1,
-                    dummyLogs = (listOf(line) + state.dummyLogs).take(MAX_DUMMY_LOGS),
-                )
-            } else if (state.dummyLightOn == on) {
-                state
-            } else {
-                changed = true
-                state.copy(
-                    dummyLightOn = on,
-                    dummyEventSeq = state.dummyEventSeq + 1,
-                    dummyLogs = (listOf(line) + state.dummyLogs).take(MAX_DUMMY_LOGS),
-                )
-            }
-        }
-        if (changed) {
-            Log.i(DUMMY_LIGHT_TAG, line)
-            localLogger.log(line, buildTroubleshootingDetails(elapsedMs))
+    /** Clears camera-scoped tracks and their simulated occupancy when tracking context changes. */
+    private fun resetDoorwayTracking() {
+        tracker.reset()
+        _uiState.update {
+            it.copy(
+                dummyLightOn = false,
+                dummyOccupancy = 0,
+                dummyTimerStatus = "Timer: Idle",
+            )
         }
     }
 
     fun selectTab(tab: DetectorTab) {
         if (_uiState.value.selectedTab == tab) return
         videoOverlayJob?.cancel()
+        // Frames stop while the camera tab is away; stale sessions must not fire later.
+        resetDoorwayTracking()
         _uiState.update {
             it.copy(
                 selectedTab = tab,
@@ -390,11 +370,14 @@ class ObjectDetectorViewModel(appContext: Context) : ViewModel() {
         if (changed && granted && _uiState.value.selectedTab == DetectorTab.CAMERA) {
             prepareLiveDetector()
         } else if (!granted) {
+            resetDoorwayTracking()
             releaseLiveDetectorAsync()
         }
     }
 
     fun toggleCameraLens() {
+        // The image flips, so positions from the old camera no longer apply.
+        resetDoorwayTracking()
         _uiState.update { it.copy(isFrontCamera = !it.isFrontCamera, liveResult = null) }
     }
 
@@ -736,7 +719,11 @@ class ObjectDetectorViewModel(appContext: Context) : ViewModel() {
         private const val VIDEO_INTERVAL_MS = 300L
         const val DOOR_LINE_X = 0.5f
         private const val DISAPPEARANCE_TIMEOUT_MS = 2_500L
-        private const val TIMER_LOG_INTERVAL_MS = 1_000L
+        // Frames a door-side newcomer must appear in before ENTER fires. 1 = immediately.
+        // Raise to 2-3 if single-frame ghost detections turn the light on.
+        private const val MIN_HITS_TO_ENTER = 1
+        // A pending leave timer is only shown once a person has been missing this long.
+        private const val TIMER_VISIBLE_AFTER_MS = 500L
         private const val DISAPPEARANCE_CHECK_INTERVAL_MS = 500L
         private const val DUMMY_LIGHT_TAG = "DummyLight"
         private const val MAX_DUMMY_LOGS = 20
